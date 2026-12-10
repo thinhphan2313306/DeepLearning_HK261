@@ -1,48 +1,52 @@
-# Road Damage Detection with YOLOE
+# RDD2022 road damage detection with YOLO26 Nano
 
-Course project: RDD2022 road damage detection with YOLOE-11s and supervised baselines.
+One model throughout: `yolo26n.pt`. No YOLOE or YOLO11 comparison is required.
 
-## Current status
+## Run in Colab
 
-The project is in progress. Preliminary zero-shot validation has run successfully.
-The latest full-data split, supervised runs, proposed model adaptation and ablations
-still require execution/design. No improvement claim is established.
+Open **RDD2022_YOLO26n_Colab.ipynb** and select GPU. Run in order:
 
-## Run on Google Colab
+1. Download/reuse the official full RDD2022 ZIP and inspect images/labels.
+2. Prepare four-class YOLO labels and approximately 80/10/10 splits per source.
+3. Run **TRAIN baseline YOLO26n** (30 epochs by default).
+4. Review validation metrics, confusion matrices and prediction failures.
+5. Run selected controlled variants: no mosaic, narrow scale, and their combination.
+6. Compare validation; freeze decisions; run final TEST comparison.
+7. Export `rdd_yolo26_results.zip` and download the executed notebook.
 
-1. Upload `RDD2022_YOLOE_Pipeline_Colab.ipynb` to Colab and select a GPU runtime.
-2. Run setup and data preparation in order. The official full ZIP is about 12.353 GiB;
-   allow additional disk space for extracted images and temporary country archives.
-3. Audit the exported examples, labels and source/class distributions.
-4. The current protocol targets 80/10/10 within each of seven acquisition sources,
-   using multilabel group stratification. Inspect actual ratios and leakage limitations.
-5. Run validation. Enable `RUN_TRAIN` only after checking the data.
-6. Freeze method/configuration choices before enabling `RUN_FINAL_TEST`.
-7. Download the exported artifacts/checkpoints before the Colab runtime expires.
+Validation also runs automatically after every training epoch. It does not update weights.
+Test scores must not be used to pick subsequent hyperparameters. The final test cell
+compares baseline and all completed predeclared variants. All runs initialize from the
+same checkpoint and share data, seed, optimizer and epochs. If time permits repeat
+matched runs with seeds 42, 43, 44 in separate output roots.
 
-Install dependencies using the notebook setup cell (Ultralytics 8.4.233).
-The original official test folders have no public labels and are not treated as negatives.
-Data and checkpoint weights are not stored in Git.
+## Data
 
-## Files
+Full archive about 12.353 GiB; allow additional space for extraction and country ZIPs.
+Source: https://github.com/sekilab/RoadDamageDetector#dataset
+Download: https://figshare.com/articles/dataset/21431547
+Images from all seven acquisition sources (six countries) are used.
+Only labeled original train folders enter our splits. Official unlabeled test folders
+are not treated as negative examples. Exact/hash groups stay in one split; additional
+capture-group review is needed to establish leakage control. Inspect actual ratios.
 
-- `RDD2022_YOLOE_Pipeline_Colab.ipynb`: maintained full-data pipeline.
-- `Result_new.ipynb`: historical corrected three-source zero-shot execution.
-- `RDD2022_YOLOE_Pipeline_Colab_result.ipynb`: earlier execution, superseded data filtering.
-- `YOLOE_Colab_Demo.ipynb`: small image-upload inference demo.
-- `report/main.tex`: English LNCS working draft; see `report/README.txt` for Overleaf setup.
-- `report/preliminary_*`: measured results from the historical three-source protocol.
+## Experiment status
 
-Historical outputs are not results for the revised full-data split. Colab paths embedded
-in notebook outputs refer to the original runtime and will not exist on a new machine.
+The baseline and augmentation ablations are implemented but not yet run on YOLO26n.
+Standard hyperparameter changes are not automatically a novel model contribution.
+The assignment still requires a justified model-related contribution, related-work
+comparison, evidence, and ablations. No improvement is promised or fabricated.
 
-## Data and references
+## Repository
 
-- Official dataset: https://github.com/sekilab/RoadDamageDetector#dataset
-- Download: https://figshare.com/articles/dataset/21431547
-- YOLOE: https://arxiv.org/abs/2503.07465
-- Framework: https://docs.ultralytics.com/models/yoloe/
+- `RDD2022_YOLO26n_Colab.ipynb`: current complete experiment workflow.
+- `requirements.txt`: environment dependencies (setup also appears in notebook).
+- `report/`: English LNCS source draft; results pending. See report/README.txt.
+- `archive/yoloe/`: previous work, kept for reference; not current results.
+- `scripts/rebuild_yolo26.py`: notebook construction source.
 
-Respect the dataset/framework usage conditions. No dataset redistribution license is
-asserted by this repository. Reused framework models/trainers are credited in the report.
-AI assistance in coding and writing is disclosed in the draft report.
+Framework: https://docs.ultralytics.com/models/yolo26/
+Reused: Ultralytics model/trainer/validator and RDD2022 data.
+Project implementation: audit, VOC conversion, group split, experiment orchestration,
+and artifact export. Check dataset/framework licenses before use or redistribution.
+Raw datasets, weights and result ZIPs are excluded from Git.

@@ -29,3 +29,9 @@ report/*.log
 report/*.out
 report/*.toc
 report/*.pdf
+
+# Historical experiments and local rebuild entrypoint
+archive/
+rebuild_yolo26.py
+rdd_yolo26_results/
+finish_yolo26_repo.py

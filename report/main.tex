@@ -7,15 +7,15 @@
 \usepackage[hidelinks]{hyperref}
 \newcommand{\pending}[1]{\par\noindent\textbf{Draft item:} #1\par}
 \begin{document}
-\title{Adapting YOLOE for Road Damage Detection: A Multi-Country Experimental Study}
-\titlerunning{YOLOE for Road Damage Detection}
+\title{Road Damage Detection with YOLO26 Nano: Baseline Training and Controlled Adaptation}
+\titlerunning{YOLO26 Nano for Road Damage Detection}
 \author{Author name to be completed}
 \authorrunning{Author name to be completed}
 \institute{Institution to be completed}
 \maketitle
 \begin{abstract}
-Road damage detection can support road inspection by locating and categorizing visible pavement defects in images. This study investigates the adaptation of YOLOE to four damage categories in RDD2022: longitudinal cracks, transverse cracks, alligator cracks, and potholes. We develop a reproducible pipeline for inspecting the original annotations, converting bounding boxes, partitioning data within acquisition sources, and comparing pretrained and supervised detectors. The planned main evaluation uses all seven acquisition sources with approximate 80/10/10 training, validation, and test partitions, stratified by multiple class-presence indicators at group level. A completed preliminary evaluation on a separate three-country protocol reveals low performance for the selected text-prompt configuration. Those preliminary measurements are not results for the full-data protocol. The model-related adaptation and its ablations remain under development; no improvement claim is established in this draft.
-\keywords{Road damage detection \and YOLOE \and RDD2022 \and Object detection}
+This project studies YOLO26 Nano for four-class road damage detection on RDD2022. A standard pretrained fine-tuning run provides the baseline, followed by validation-based diagnosis and controlled training-recipe changes. The data protocol targets 80/10/10 multilabel group partitions within all seven acquisition sources. Initial candidates disable mosaic, narrow scale augmentation, and combine both settings under matched budgets. The final test compares frozen methods using box mAP, per-class and per-source metrics. No YOLO26n results or improvement claims are available at this drafting stage.
+\keywords{Road damage detection \and YOLO26 Nano \and RDD2022}
 \end{abstract}
 \input{sections/introduction}
 \input{sections/related_work}

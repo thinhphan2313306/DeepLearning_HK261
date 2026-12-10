@@ -1,13 +1,8 @@
-\section{Task and Proposed Method}
-\subsection{Task Formulation}
-For image $I$, the detector predicts a set $\hat{Y}=\{(\hat{b}_j,\hat{c}_j,\hat{s}_j)\}_{j=1}^{M}$, where $\hat{b}_j$ is a box, $\hat{c}_j\in\{0,1,2,3\}$ is a target class, and $\hat{s}_j$ is a confidence score. Ground truth comprises boxes and labels for the four target categories. Images containing only non-target annotations are negatives for this defined taxonomy, not evidence that the image contains no pavement defect.
+\section{Method}
+\subsection{Baseline}
+The baseline initializes YOLO26n from its released pretrained checkpoint and fine-tunes it on four damage categories. It uses 640-pixel input, batch size 8, 30 epochs, AdamW with initial learning rate 0.001, cosine scheduling, weight decay 0.0005, and seed 42. Early stopping is disabled to maintain the declared epoch budget. Mosaic probability is 1.0, scale augmentation is 0.5, and mosaic closes during the final 10 epochs. Effective defaults and loss settings are saved in each trainer's arguments; no YOLOE loss or validator is used.
 
-\subsection{Established Baseline}
-The pretrained baseline loads \texttt{yoloe-11s-seg.pt} and sets the ordered text prompts to ``longitudinal crack,'' ``transverse crack,'' ``alligator crack,'' and ``pothole.'' These prompts are fixed for the baseline. No project training images are used to update its weights. For box-only evaluation, a YOLOE-aware detection validator extracts detection predictions and discards mask coefficients and prototypes. No segmentation metric is reported because the dataset annotations used here are bounding boxes.
+\subsection{Controlled Adaptation Candidates}
+The initial candidate is a geometry-preserving augmentation recipe motivated by thin crack appearance. Variant A disables mosaic. Variant B narrows scale augmentation from 0.5 to 0.2. Variant A+B combines both. All variants begin from the same pretrained checkpoint, not from the completed baseline, so additional training time is not hidden as an adaptation benefit.
 
-For supervised adaptation, we build \texttt{yoloe-11s.yaml}, transfer compatible segmentation-checkpoint weights, and use the official detection fine-tuning trainer. The YOLO11s detector is a conventional supervised comparator. Differences in initial pretraining are acknowledged even when downstream budgets match.
-
-\subsection{Model-Related Contribution: Pending}
-\pending{This subsection is intentionally incomplete. Define the architecture, adaptation mechanism, ensemble, or learning objective after validating supervised baselines. Include equations, trainable/frozen components, implementation changes, computational cost, and an architecture figure. Do not replace this subsection with a description of the application interface or a standard training recipe.}
-
-The final hypothesis must name a primary metric and a condition, for example a predefined damage class or object-size subset. The intervention must be compared to its unmodified base model and to ablations removing its proposed components. A higher score alone will not establish that an improvement is due to the intended mechanism.
+The hypothesis is that reducing aggressive spatial augmentation can improve crack AP. A possible cost is poorer size/background robustness. A and B form component ablations of A+B. These are standard training controls; they do not yet establish a distinctive research contribution. Their motivation, relationship to prior work, and usefulness must be supported by validation diagnosis and measured evidence. If insufficient, a justified model/loss/adaptation change remains necessary.

@@ -1,0 +1,7 @@
+ultralytics==8.4.233
+pandas
+pillow
+pyyaml
+matplotlib
+iterative-stratification
+ImageHash
