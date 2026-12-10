@@ -1,0 +1,6 @@
+\section{Limitations}
+This draft establishes a baseline pipeline, not an experimentally validated model improvement. The proposed adaptation is not implemented and no supervised or revised-protocol test results are available. Dataset usage conditions and the final related-work comparison require verification before submission.
+
+Hash-based grouping cannot recover every capture sequence or near duplicate. Conversely, grouping perceptually similar images can join unrelated scenes and alter split proportions. Image-presence stratification does not guarantee equal box-count distributions, and a source may have too few examples of a rare class for all partitions. Retained background images are background only relative to the four-class taxonomy.
+
+Evaluation on represented countries does not establish unseen-country transfer, applicability to Vietnamese roads, damage severity estimation, or suitability for autonomous vehicle control. Pretraining overlap with evaluation imagery has not been established or ruled out. Bounding-box metrics do not measure crack boundary quality or maintenance urgency.

@@ -1,0 +1,11 @@
+\section{Related Work}
+\paragraph{Road damage detection.}
+RDD2022 contains 47,420 images from six countries~\cite{rdd2022}. The released archive separates China into drone and motorbike acquisition sources. The CRDDC2022 challenge studies road damage recognition using the released data and provides an established context for detector comparisons~\cite{crddc}. Our internally constructed splits differ from the official challenge: publicly available training annotations are partitioned for local evaluation, while official test images without public annotations are not assigned empty ground truth.
+
+\paragraph{Promptable detection with YOLOE.}
+YOLOE introduces re-parameterizable region--text alignment, a semantic-activated visual prompt encoder, and lazy region--prompt contrast~\cite{yoloe}. Our preliminary experiment uses text prompts and the YOLOE-11s checkpoint. Supporting visual prompts is an existing model capability, not a contribution of this project. The supervised detector follows the implementation provided by Ultralytics~\cite{ultralytics}.
+
+\paragraph{Multilabel stratification.}
+A road image can contain several damage classes. A single image-level class label is therefore insufficient for stratified splitting. We use iterative multilabel stratification~\cite{sechidis} on class-presence indicators for image groups within each acquisition source. Its role is data partitioning rather than a proposed model improvement.
+
+\pending{Add and critically compare work directly related to the final adaptation. Read the relevant methods and protocols before claiming novelty; the current references do not constitute a complete related-work review.}

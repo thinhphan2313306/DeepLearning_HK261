@@ -1,0 +1,29 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\pending}[1]{\par\noindent\textbf{Draft item:} #1\par}
+\begin{document}
+\title{Adapting YOLOE for Road Damage Detection: A Multi-Country Experimental Study}
+\titlerunning{YOLOE for Road Damage Detection}
+\author{Author name to be completed}
+\authorrunning{Author name to be completed}
+\institute{Institution to be completed}
+\maketitle
+\begin{abstract}
+Road damage detection can support road inspection by locating and categorizing visible pavement defects in images. This study investigates the adaptation of YOLOE to four damage categories in RDD2022: longitudinal cracks, transverse cracks, alligator cracks, and potholes. We develop a reproducible pipeline for inspecting the original annotations, converting bounding boxes, partitioning data within acquisition sources, and comparing pretrained and supervised detectors. The planned main evaluation uses all seven acquisition sources with approximate 80/10/10 training, validation, and test partitions, stratified by multiple class-presence indicators at group level. A completed preliminary evaluation on a separate three-country protocol reveals low performance for the selected text-prompt configuration. Those preliminary measurements are not results for the full-data protocol. The model-related adaptation and its ablations remain under development; no improvement claim is established in this draft.
+\keywords{Road damage detection \and YOLOE \and RDD2022 \and Object detection}
+\end{abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/results}
+\input{sections/limitations}
+\input{sections/conclusion}
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

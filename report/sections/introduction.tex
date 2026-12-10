@@ -1,0 +1,10 @@
+\section{Introduction}
+Visible pavement defects require inspection and prioritization for maintenance. Image-based detection offers a way to locate candidate defects for human review. The task considered here predicts axis-aligned bounding boxes and damage categories from road images; it does not estimate road geometry, damage severity, vehicle trajectories, or driving actions.
+
+RDD2022 provides multi-national road imagery and bounding-box annotations for studying this task~\cite{rdd2022}. Our target taxonomy comprises D00 (longitudinal crack), D10 (transverse crack), D20 (alligator crack), and D40 (pothole). Country and acquisition differences motivate reporting performance for each source in addition to an aggregate score.
+
+YOLOE supports text and visual prompts as well as prompt-free recognition~\cite{yoloe}. We start from its YOLOE-11s segmentation checkpoint and evaluate bounding boxes. For supervised detection, the matching detection architecture is initialized from the pretrained checkpoint. Merely applying this model to another dataset is not the intended research contribution.
+
+The current work has established a data audit, executable baseline validation, and an experimental pipeline. The research objective is to identify a specific baseline failure and test a justified model-related adaptation under comparable training conditions. The final contribution statement will be written after method design, related-work comparison, and ablation experiments. In particular, this draft does not claim that the data conversion or ordinary fine-tuning constitutes an original detection method.
+
+\pending{Specify the proposed component, its motivation, a testable hypothesis, and the final contributions once baseline error analysis is complete.}

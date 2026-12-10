@@ -1,0 +1,46 @@
+\section{Experimental Setup}
+\subsection{Data Access and Audit}
+Data are obtained from the Figshare repository linked by the authors~\cite{rdddata}. The outer archive contains seven country/source ZIP files. The pipeline extracts images and Pascal VOC XML files from labeled training folders. It records archive metadata, checks available storage, and verifies the downloaded file against the advertised checksum when present.
+
+Each image is decoded to check integrity. Missing XML, malformed annotations, invalid target boxes, and unrecognized label codes are logged. Known non-target codes D01, D11, D43, D44, and D50 are ignored at annotation level while retaining valid target annotations and images. An unrecognized code is not silently mapped to a target class. Current conversion uses the conventional one-based inclusive VOC interpretation, mapping $(x_{\min},y_{\min},x_{\max},y_{\max})$ to zero-based edges before normalizing box centers and extents by image dimensions. Representative overlays must be checked before final training.
+
+A completed audit of India, Japan, and Czech retained 21,020 images. It excluded 20 images for invalid boxes and one for an unrecognized label, D0w0. This audit concerns the preliminary subset only; full-data counts are not yet measured.
+
+\subsection{Main Data Partitioning Protocol}
+The main protocol uses India, Japan, Czech, Norway, United States, China MotorBike, and China Drone. The target ratio is 80\% training, 10\% validation, and 10\% test within each source. Class indicators are multilabel: an image group may contain more than one target class. A background indicator represents groups without target boxes.
+
+Exact decoded-pixel hashes and exact perceptual-hash matches define indivisible groups. Perceptual matches are conservative grouping cues rather than confirmed duplicates. Matching groups spanning countries are reserved from experiments for review. Optional reviewed capture/route group identifiers can extend grouping. Within each source, iterative stratification first separates training from a 20\% holdout, then divides the holdout between validation and test. Group sizes can shift image ratios away from their targets. Actual image ratios and box counts must therefore be reported.
+
+This protocol measures held-out images from represented sources. It does not measure transfer to an unseen country. Capture sequences and nonidentical near duplicates may remain unidentified; hash checks alone do not establish absence of leakage. The test set is reserved for final comparisons after validation-based decisions.
+
+\subsection{Training and Preprocessing}
+Ultralytics performs resizing/letterboxing and pixel scaling. The intended baseline settings are listed in Table~\ref{tab:settings}. No dataset-fitted preprocessing uses validation or test images. We disable mosaic and mixup to establish a simple training recipe, permit horizontal flipping, and disable vertical flipping and rotation. These are declared baseline choices rather than proposed innovations.
+
+\begin{table}[t]
+\caption{Declared supervised baseline settings. Execution and effective trainer configuration must be verified from run artifacts.}\label{tab:settings}
+\centering
+\begin{tabular}{ll}\toprule
+Setting & Value \\\midrule
+Image size / batch size & 640 / 8 \\
+Epochs / optimizer & 30 / AdamW \\
+Initial learning rate / weight decay & 0.001 / 0.0005 \\
+Schedule / final LR factor & Cosine / 0.01 \\
+Early stopping & Disabled (fixed epoch budget) \\
+Mosaic / mixup & Disabled \\
+Horizontal / vertical flip & 0.5 / 0 \\
+Initial seed & 42 \\
+Main repeated seeds, if feasible & 42, 43, 44 \\
+\bottomrule\end{tabular}
+\end{table}
+
+The baseline uses the trainer's box, classification, and distribution focal loss components without project-specific changes. No user freeze is requested; effective trainable parameters are exported after trainer configuration. Checkpoints are selected using validation metrics. Equal downstream settings do not equalize pretraining resources.
+
+\subsection{Metrics and Comparisons}
+The primary metric is box mAP over IoU thresholds 0.50--0.95. We additionally report mAP at IoU 0.50 and per-class AP. All methods use the same detection settings: confidence floor 0.001, NMS IoU 0.7, and maximum 300 detections per image. AP integrates score thresholds; a low confidence floor is not a deployment threshold.
+
+The comparisons comprise pretrained YOLOE, supervised YOLO11s, supervised YOLOE, the eventual proposed method, and component ablations. Final results include pooled and per-source tables. A prospective small-object analysis uses relative box area below 0.01; implementing its evaluation must handle unmatched predictions and non-target-size ground truth correctly. Merely filtering ground-truth boxes can incorrectly count detections as false positives.
+
+Latency is measured separately from accuracy. The planned forward-only benchmark uses batch size one, fixed 640 input, 20 warmup passes, and 100 synchronized timed forwards. It excludes preprocessing, NMS, plotting, and camera acquisition. Parameter count and peak GPU allocation accompany median and 95th-percentile forward time. Validation's reported inference time is not interchangeable with this benchmark.
+
+\subsection{Reproducibility}
+The completed preliminary run used Python 3.13.18, PyTorch 2.14.1+cu130, Ultralytics 8.4.233, and an NVIDIA Tesla T4. The full-data notebook pins Ultralytics to this version. It exports package versions, configurations, manifests, audit events, checkpoints, and result tables. Current baseline validation ran successfully; supervised training and the revised full-data protocol have not yet been verified end to end.

@@ -1,0 +1,31 @@
+# Datasets, model weights and generated archives
+*.zip
+*.pt
+*.onnx
+*.ts
+adhoc_dts/
+TACO dataset.v15i.yolov8/
+raw/
+yolo/
+runs/
+artifacts/
+# Local notebook generators (older versions can overwrite the maintained pipeline)
+build_rdd_notebook.py
+update_full_pipeline.py
+write_report_source.py
+update_full_pipeline.py
+# Credentials and runtime files
+.env
+.env.*
+*.pem
+kaggle.json
+.ipynb_checkpoints/
+__pycache__/
+# LaTeX build outputs
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.pdf

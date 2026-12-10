@@ -1,0 +1,38 @@
+\section{Results and Analysis}
+\subsection{Completed Preliminary Experiment}
+This experiment predates the main 80/10/10 protocol. It used India for training allocation, Japan for validation, and Czech for a reserved test allocation; no supervised training was executed. The corrected audit retained 7,703 India, 10,490 Japan, and 2,827 Czech images. Japan validation contained 16,446 target boxes. Table~\ref{tab:prelim} reports the completed pretrained text-prompt evaluation from \texttt{Result\_new.ipynb} and its exported CSV.
+
+\begin{table}[t]
+\caption{Preliminary Japan validation only. AP values are fractions on a 0--1 scale. These are not main-protocol test results.}\label{tab:prelim}
+\centering
+\begin{tabular}{lr}\toprule
+Metric & Pretrained YOLOE-11s \\\midrule
+mAP@0.50 & 0.004087 \\
+mAP@0.50:0.95 & 0.001203 \\
+AP D00 & 0.000424 \\
+AP D10 & 0.000032 \\
+AP D20 & 0.003383 \\
+AP D40 & 0.000974 \\
+\bottomrule\end{tabular}
+\end{table}
+
+The measured performance is low for this checkpoint, prompt list, and evaluation protocol. It does not establish whether the dominant cause is domain shift, prompt semantics, object scale, pretraining coverage, or a remaining conversion/evaluation issue. Ground-truth overlays and prediction sanity checks must precede attributing the result to a specific model limitation.
+
+Two consecutive full validation passes produced matching scores. They evaluated the same checkpoint and split, so they are a repeatability check rather than independent random-seed experiments. One pass took approximately 3 minutes 17 seconds; a second took approximately 3 minutes 24 seconds. They must not be presented as standalone deployment-latency benchmarks.
+
+The preliminary data contained only 68 D10 boxes in India versus 3,978 in Japan. This motivated revising the partitioning protocol rather than claiming that text prompting alone failed on a balanced supervised task. Scores from earlier, incorrectly filtered datasets are excluded from comparisons.
+
+\subsection{Main Comparisons and Ablations: Not Yet Run}
+\begin{table}[t]
+\caption{Main-protocol experiment status. A dash denotes unmeasured, not zero.}\label{tab:main}
+\centering
+\begin{tabular}{llll}\toprule
+Method & mAP@0.50:0.95 & Status & Role \\\midrule
+Pretrained YOLOE & -- & Pending rerun & Base model \\
+Supervised YOLO11s & -- & Pending & Existing detector \\
+Supervised YOLOE & -- & Pending & Adaptation baseline \\
+Proposed method & -- & Undesigned & Contribution \\
+Component ablations & -- & Undesigned & Causal evidence \\
+\bottomrule\end{tabular}
+\end{table}
+\pending{Insert measured full-data counts, actual ratios, per-class/per-source results, seed variability, failures and successful examples, efficiency results, and ablations. Keep preliminary and main protocols distinct.}
