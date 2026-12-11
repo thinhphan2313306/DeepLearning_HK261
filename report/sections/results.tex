@@ -1,13 +1,4 @@
 \section{Results and Analysis}
-\begin{table}[t]
-\caption{Planned YOLO26n comparison. A dash denotes unmeasured, not zero.}
-\centering
-\begin{tabular}{lccc}\toprule
-Recipe & mAP50--95 & Crack AP & Runtime \\\midrule
-Standard baseline & -- & -- & -- \\
-A: no mosaic & -- & -- & -- \\
-B: narrow scale & -- & -- & -- \\
-A+B & -- & -- & -- \\\bottomrule
-\end{tabular}
-\end{table}
-No YOLO26n training or test results have been supplied yet. Historical YOLOE outputs are archived and are not results for this study. Insert measured sample counts, actual split ratios, learning curves, validation comparisons, final test metrics, per-source analysis, failures, and computational trade-offs after execution. A positive result must be supported by the matched baseline and ablations; negative results must also be reported.
+The saved execution used a Tesla T4, completed epoch 1 and ended with \texttt{KeyboardInterrupt} near the end of epoch 2. It is not a completed 30-epoch baseline. No separate final test result is available; early validation output must not be presented as final test performance.
+
+\pending{Complete baseline training and record the actual run configuration, environment, hardware and training time. Add learning curves, final test metrics overall and per class, representative failures and successes, and computational measurements where relevant. After implementing a justified contribution, add fair comparisons, ablations and variability where feasible. Report unsuccessful experiments honestly.}

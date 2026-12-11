@@ -13,7 +13,6 @@ artifacts/
 build_rdd_notebook.py
 update_full_pipeline.py
 write_report_source.py
-update_full_pipeline.py
 # Credentials and runtime files
 .env
 .env.*
@@ -35,3 +34,24 @@ archive/
 rebuild_yolo26.py
 rdd_yolo26_results/
 finish_yolo26_repo.py
+
+# Local screen capture and construction entrypoint
+desktop_check.png
+add_drive_backup.py
+
+# Local dataset downloads, extracted data and prepared YOLO data
+/data/
+/work/
+/RDD2022/
+/RDD2022_YOLO/
+/RDD_Project/
+
+# Local environments, caches and OS files
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
+# Unmaintained local notebook; the Drive notebook is the handoff source
+deeplearning.ipynb

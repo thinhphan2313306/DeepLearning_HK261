@@ -1,7 +1,9 @@
+# Direct notebook dependencies. Install CUDA-enabled PyTorch for your hardware first.
+# Jupyter/IPython is needed to execute the notebook; google.colab is Colab-only.
 ultralytics==8.4.233
 pandas
 pillow
 pyyaml
 matplotlib
-iterative-stratification
-ImageHash
+tqdm
+ipykernel

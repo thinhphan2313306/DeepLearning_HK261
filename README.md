@@ -6,7 +6,7 @@
 - [Current notebook](RDD2022_YOLO26n_Colab_Drive.ipynb): Colab/Drive data preparation and baseline training. It has NOT yet been ported to local execution.
 - This README: dataset access, current status, local adaptation brief, and expected deliverables.
 
-Other repository files are existing material, not the execution guide for this handoff. Prioritize the three files above.
+The `report/` directory is an unfinished LNCS draft aligned with this notebook, not a completed report. `requirements.txt` lists direct dependencies for local adaptation; install CUDA-enabled PyTorch for the actual hardware first. Prioritize the three documents above for execution and scope.
 
 ## Dataset access
 
@@ -90,7 +90,7 @@ Sources in saved output: China_Drone, China_MotorBike, Czech, India, Japan, Norw
 
 ## Assignment steps: implemented versus still required
 
-This maps the PDF's six steps to the actual notebook. Existing report files elsewhere in the repository have not been validated against this notebook and must not be treated as completed evidence.
+This maps the PDF's six steps to the actual notebook. The `report/` draft describes this baseline and its incomplete state; it is not completed experimental evidence or a submission-ready paper.
 
 | PDF step | Already present in this notebook | Work still needed for the report/project |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Read the assignment PDF, current notebook, and this README. Adapt the notebook t
 
 1. Remove Google Drive mounting. Add configurable local paths for the source ZIP, extracted data, YOLO data, and results. Replace Colab/Linux shell commands with Python or OS-appropriate commands. Document installation and verify that PyTorch detects CUDA.
 2. Preserve the four-class order, XML conversion, per-source 80/10/10 split, and seed 42 for reproducing the current baseline. Check extracted layout, image/label counts, and bounding boxes. `os.link` requires the same filesystem/drive; use copying when necessary. Handle dataloader workers/multiprocessing appropriately on Windows.
-3. Preserve pretrained model, Ultralytics version, 30 epochs, image size, and learning settings. Batch/workers/cache may be adjusted to hardware, with every change recorded. Do not let older repository requirements or scripts silently override this notebook's configuration.
+3. Preserve pretrained model, Ultralytics version, 30 epochs, image size, and learning settings. Batch/workers/cache may be adjusted to hardware, with every change recorded. Use the aligned `requirements.txt` for direct dependencies, and record the actual resolved environment. Do not let historical local scripts override this notebook's configuration.
 4. Check data/GPU and do a short smoke run before full training. Start from pretrained weights unless an existing checkpoint is explicitly supplied. If resuming from `last.pt`, implement and document resume; the supplied notebook does not already support it automatically. Use a separate output directory for smoke runs.
 5. Use validation for checkpoint selection. After configuration is frozen, evaluate `best.pt` separately on the held-out test split. Report mAP50, mAP50-95, precision/recall overall and per class, plus representative successful and failed predictions. Never tune on test results.
 6. Return the executed local notebook, environment/setup and execution instructions, actual configuration/hardware/software versions/training time, and the full run directory. Clearly distinguish newly measured results from saved historical output.

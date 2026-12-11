@@ -1,6 +1,4 @@
 \section{Related Work}
-RDD2022 provides multi-national road images for damage detection~\cite{rdd2022}. Its official release supplies labeled training data and test images without public annotations~\cite{rdddata}. We construct internal evaluation partitions from labeled data rather than treating unlabeled test images as negatives.
+RDD2022 provides multinational road-damage images~\cite{rdd2022,rdddata}. The current notebook constructs internal evaluation partitions from labeled training folders and uses YOLO26 Nano through Ultralytics~\cite{yolo26}.
 
-YOLO26 supports ordinary detector fine-tuning through the Ultralytics interface~\cite{yolo26}. We use the Nano checkpoint, \texttt{yolo26n.pt}, without introducing a second model family. Iterative multilabel stratification~\cite{sechidis} addresses the presence of several damage classes in one image during partitioning.
-
-\textbf{Pending:} review road-damage adaptation and augmentation studies directly related to the selected intervention. Standard augmentation options are existing techniques and must not be presented as a novel architecture.
+\pending{Verify bibliography metadata and dataset usage conditions. Review relevant road-damage detection methods, identify a concrete limitation, and distinguish the proposed contribution from existing work. No related-work comparison or novel intervention has yet been completed for this notebook.}
