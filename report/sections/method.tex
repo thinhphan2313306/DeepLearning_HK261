@@ -1,8 +1,0 @@
-\section{Method}
-\subsection{Current Baseline}
-The supplied notebook initializes YOLO26n from \texttt{yolo26n.pt} using Ultralytics 8.4.233. Explicit settings are 416-pixel input, batch size 64, 30 epochs, AdamW, initial learning rate 0.001, final learning-rate factor 0.01, cosine scheduling, weight decay 0.0005, seed 42, one dataloader worker, GPU device 0, and disk caching. Early stopping is disabled with \texttt{patience=0}. Local batch, worker and cache changes must be recorded. The saved run could not cache training images because the requested disk space exceeded availability.
-
-XML boxes are clipped to image boundaries, invalid dimensions and boxes are skipped, and retained boxes are converted to normalized center coordinates and sizes. Objects outside D00, D10, D20 and D40 are excluded; images without retained boxes remain with empty labels. Inspect overlays and empty-label examples before accepting conversion quality. Framework defaults for augmentation, normalization, loss and trainable components must be verified from the actual installed version and saved run configuration rather than assumed.
-
-\subsection{Contribution Status}
-No proposed model modification or component ablation is implemented in the supplied notebook. A justified model-related contribution, its hypothesis, implementation and fair comparison protocol remain to be designed. Standard fine-tuning alone does not fulfill the assignment's contribution requirement.

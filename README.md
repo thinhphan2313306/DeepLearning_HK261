@@ -6,7 +6,7 @@
 - [Current notebook](RDD2022_YOLO26n_Colab_Drive.ipynb): Colab/Drive data preparation and baseline training. It has NOT yet been ported to local execution.
 - This README: dataset access, current status, local adaptation brief, and expected deliverables.
 
-The `report/` directory is an unfinished LNCS draft aligned with this notebook, not a completed report. `requirements.txt` lists direct dependencies for local adaptation; install CUDA-enabled PyTorch for the actual hardware first. Prioritize the three documents above for execution and scope.
+Report sources are intentionally excluded from this handoff repository. `requirements.txt` lists direct dependencies for local adaptation; install CUDA-enabled PyTorch for the actual hardware first. Prioritize the three documents above for execution and scope.
 
 ## Dataset access
 
@@ -90,7 +90,7 @@ Sources in saved output: China_Drone, China_MotorBike, Czech, India, Japan, Norw
 
 ## Assignment steps: implemented versus still required
 
-This maps the PDF's six steps to the actual notebook. The `report/` draft describes this baseline and its incomplete state; it is not completed experimental evidence or a submission-ready paper.
+This maps the PDF's six steps to the actual notebook. No report sources are included. The mapping below is a checklist for future report writing, not completed experimental evidence.
 
 | PDF step | Already present in this notebook | Work still needed for the report/project |
 | --- | --- | --- |

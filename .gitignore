@@ -55,3 +55,6 @@ Thumbs.db
 
 # Unmaintained local notebook; the Drive notebook is the handoff source
 deeplearning.ipynb
+
+# Report sources are excluded from the handoff repository at owner request
+/report/
