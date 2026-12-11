@@ -119,6 +119,22 @@ There is no measured speedup yet. Keep original settings and tuned local setting
 
 ## Candidate improvements: practical research directions
 
+### Research goal: one well-supported strength is enough
+
+The report does not need to improve every metric or solve every failure mode. **A meaningful improvement in one clearly defined aspect is sufficient as the research target**, provided the method-related contribution is justified and the evidence supports that exact claim. This matches the assignment's emphasis on demonstrating a precise strength and reporting trade-offs; it does not guarantee a particular grade or waive the contribution requirement.
+
+Examples of focused targets:
+
+- Improve AP or recall for one difficult class, while disclosing changes in other classes and overall mAP.
+- Improve reliability on a predefined elongated-crack or low-contrast subset, with a consistent evaluation protocol and an overall-quality check.
+- Reduce inference latency or memory at a predefined acceptable loss of predictive quality, measured on the same hardware and settings.
+- Improve performance on a predefined held-out domain, with the domain protocol fixed before final evaluation.
+
+Choose **one primary claim and its metric** before running the selected improvement; define a practical success criterion and acceptable trade-offs using training/validation evidence, never final test results. Keep a small set of supporting metrics so a local gain cannot hide material regressions. For example, a claim about D40 AP does not require an increase in overall mAP, but it must disclose any overall decline and explain why the trade-off is useful. Do not switch the headline claim after looking at final test outcomes; label unexpected findings as exploratory.
+
+Prefer one small, justified method with a matched baseline, informative ablation and honest error analysis over stacking components or chasing all metrics. Report negative findings if the chosen hypothesis is not supported. Hardware tuning speeds up experiments; it is not by itself evidence of a model improvement.
+
+
 These are suggestions for the next agent to investigate, **not implemented code, proven improvements, or claims of novelty**. The goal is to select one small model-related intervention supported by baseline failures. Existing work already studies balanced loss and distillation for road defects; applying a known component alone is not automatically an original contribution. Read and cite the closest work, justify the task-specific difference, and check the PDF's contribution criterion before making a novelty claim.
 
 ### A. Class-balanced, geometry-aware loss (recommended first investigation)
