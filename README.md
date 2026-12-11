@@ -103,6 +103,63 @@ This maps the PDF's six steps to the actual notebook. No report sources are incl
 
 For the report, use only measured results and verified metadata. Standard training or augmentation parameter changes alone do not automatically establish the required original model-related contribution. The runner's immediate baseline task and the remaining research/report work are separate deliverables; document any agreed scope expansion before implementing it.
 
+## Faster local hardware: profile before choosing settings
+
+The partner's machine may be substantially faster than Colab T4. The saved T4 settings are a reproducibility reference, not a hardware optimum. First record GPU/VRAM, CPU cores, RAM, OS, CUDA/PyTorch versions and storage. Optimize the baseline on that machine, then freeze the execution configuration for all paired comparisons.
+
+- Put extracted images and outputs on a local SSD/NVMe, not a mounted cloud folder. Skip the optional prepared ZIP export while benchmarking training.
+- Start with `imgsz=416`, batch 64 and AMP enabled if supported. Benchmark feasible batches such as 64/128/256, backing off on out-of-memory errors. A larger batch is not automatically faster; report images/second, seconds/epoch and peak VRAM. Batch changes affect optimization, update counts and potentially framework loss scaling; record effective optimizer settings and use the same chosen batch for baseline and proposed method.
+- Increase dataloader workers gradually, for example 1/2/4/8 within CPU/RAM capacity. On Windows/Jupyter, start at 0 if multiprocessing fails, then benchmark a supported script-based entry point if necessary. Watch CPU, disk and GPU utilization to identify bottlenecks.
+- Compare `cache=False` with disk or RAM cache only if capacity permits. The saved disk-cache warning was about 178.4 GB for train, not the original ZIP size. Include cache construction time and memory/disk footprint when reporting end-to-end time.
+- Keep a separate disposable benchmark run. Warm up before timing, time a fixed number of actual training batches, and repeat promising settings. Keep validation and artifact generation in full-run time; do not compare training-only time against end-to-end time.
+- Keep explicit `amp=True` if validated on the pinned version/hardware. Treat compilation, alternate precision modes and multi-GPU as optional follow-ups requiring compatibility and correctness checks; current online docs may describe features newer than `8.4.233`. Prefer one GPU first. Do not silently upgrade Ultralytics to gain a tuning option.
+- Keep resolution fixed for fair comparisons. If trying 640 on the stronger GPU, treat it as a separate accuracy/compute control and run both unmodified and modified models at 640. Changing resolution or GPU alone is not the proposed contribution.
+
+There is no measured speedup yet. Keep original settings and tuned local settings separately in the experiment record. Official references: [training configuration](https://docs.ultralytics.com/usage/cfg/), [training tips](https://docs.ultralytics.com/guides/model-training-tips/). Verify options against the installed pinned version.
+
+## Candidate improvements: practical research directions
+
+These are suggestions for the next agent to investigate, **not implemented code, proven improvements, or claims of novelty**. The goal is to select one small model-related intervention supported by baseline failures. Existing work already studies balanced loss and distillation for road defects; applying a known component alone is not automatically an original contribution. Read and cite the closest work, justify the task-specific difference, and check the PDF's contribution criterion before making a novelty claim.
+
+### A. Class-balanced, geometry-aware loss (recommended first investigation)
+
+**Motivation:** training box counts are imbalanced (D00 20,734 vs D40 5,218), and some crack instances may have elongated boxes. First audit train-only box aspect ratios, retained-label quality and validation errors: class frequency alone does not prove a class is difficult, and not every crack box is thin or small.
+
+**Implement:** use a custom criterion/trainer for the pinned detector, preserving all original loss branches and assignments. Start with bounded class weights derived ONLY from training box counts (for example normalized inverse-square-root frequency). Add a separately bounded aspect-ratio factor for matched positive box-regression terms, motivated by measured elongated-crack errors. Define the exact formula, normalization, bounds and affected classes before comparisons; avoid amplifying noisy extreme boxes. Classification weighting must respect soft targets and background terms. Map matched positives back to ground-truth classes/geometry correctly. Inspect YOLO26's actual loss implementation and any one-to-one/one-to-many branches before coding; do not assume an older YOLO loss is compatible.
+
+**Ablation:** B = original loss; C = class weights only; G = geometry weighting only; CG = both. Check unit weights reproduce the original loss on fixed synthetic inputs, losses/gradients stay finite, background-only batches work and checkpoint loading/export still works. This is a real implementation change, not just setting the global `cls` scalar, which does not rebalance individual classes.
+
+**Hypothesis/evidence:** CG improves mean per-class AP50-95 and/or predefined elongated-crack AP over B at the same resolution/training budget, with overall mAP and D40 AP reported as trade-offs. Declare primary metric and subsets using train/validation before final testing. For subset AP, use ground-truth ignore handling consistently rather than treating detections on excluded objects as false positives; if unavailable, use per-class AP plus a clearly defined matched-instance recall analysis. Record inference latency: a training-only loss change should not alter the inference graph, but this still needs verification.
+
+**Cost/risk:** low inference overhead expected; medium implementation effort because detector loss APIs are internal. Label noise and extreme weights can hurt precision. Simplify to C first if the geometry hypothesis is unsupported, and be honest that class reweighting alone is established prior art.
+
+### B. One lightweight directional feature module
+
+**Motivation:** only pursue if visual error analysis supports missed elongated structures. Insert one small residual feature block at a documented neck feature scale, using horizontal and vertical depthwise convolutions (for example 1xk and kx1), then lightweight fusion. Preserve tensor shapes and compatible pretrained weights; use near-identity initialization and log newly initialized/unmatched parameters. This is a candidate adaptation, not a new architecture claim by itself.
+
+**Ablation:** original model vs a parameter-comparable ordinary depthwise block vs directional block; optionally remove each direction separately. Same loss, split, resolution, epochs and execution configuration. Measure overall/per-class AP, predefined crack recall, parameters, compute and actual latency on the same device. Publish a diagram and exact module code.
+
+**Cost/risk:** medium effort and added inference cost. Closely related directional/attention modules may already exist; a generic attention insertion is weak originality without a specific rationale and rigorous evidence. Avoid stacking several modules before identifying what helps.
+
+### C. Foreground-focused feature distillation into YOLO26n
+
+**Motivation:** retain Nano deployment size while using stronger training supervision. A larger accessible YOLO26 teacher is an optional training-only model, not a replacement for the Nano baseline. Train the teacher on the training partition only, select with validation, freeze it, and match documented feature scales with trainable adapters used only during training. Weight distillation toward annotated foreground regions; compare against ordinary full-map feature distillation. Define region masks, feature normalization and loss coefficient explicitly.
+
+**Ablation:** student baseline vs ordinary feature distillation vs foreground-focused distillation. Report teacher quality, all extra training resources, student parameters/latency and AP. Give all students matched training budgets; explain additional teacher compute. Distillation is not a built-in notebook capability and requires custom implementation.
+
+**Cost/risk:** highest effort and compute of these options; teacher accuracy is not guaranteed and feature hooks/augmentations need careful alignment. Use only if the loss or single-block route is insufficient and time permits. It is not the default quick option.
+
+### Suggested decision and experiment sequence
+
+1. Audit labels/leakage and save split manifests before expensive runs. If split changes, rerun every compared method on the revised split.
+2. Profile local hardware and freeze the common execution settings. Finish B and diagnose validation failures; do not inspect final test to choose a direction.
+3. Prefer A if loss modification is feasible and validation evidence supports imbalance/geometry. Otherwise assess B. Keep C as a higher-cost alternative. Do not implement all three automatically; these are candidate choices, not authorization to launch an arbitrary experiment sweep.
+4. For A, minimum causal matrix is B/C/G/CG at seed 42, each initialized independently from the same pretrained checkpoint, not trained sequentially from the baseline. Add the closest feasible existing method as required by the PDF, or explain any missing comparison. Freeze validation-selected settings before final test evaluation.
+5. If budget permits, repeat B and the selected method with seeds 43 and 44, using the same fixed data split (separate split seed from training seed). Report all outcomes and variability. One seed is preliminary evidence, not a reliable improvement guarantee.
+6. Store method, split ID, training seed, exact loss/module configuration, batch/resolution, software/hardware, epoch budget, training time, checkpoint, validation/test AP, per-class AP, latency and peak memory per run. If a gain disappears or compute increases, report it.
+
+Prior-work starting points, not novelty endorsements: [YOLO-RD: context-aware attention and balanced loss](https://www.sciencedirect.com/science/article/pii/S0925231225026724), [domain adaptation and knowledge distillation for lightweight pavement crack detection](https://www.sciencedirect.com/science/article/pii/S0957417424026010). Review the full methods and verify applicability before implementation; these links do not establish that any proposed variant is new.
+
 ## Prompt / implementation brief for the local runner
 
 Read the assignment PDF, current notebook, and this README. Adapt the notebook to a local machine with an NVIDIA GPU. First establish the actual operating system, GPU/VRAM, and dataset paths.
@@ -114,7 +171,7 @@ Read the assignment PDF, current notebook, and this README. Adapt the notebook t
 5. Use validation for checkpoint selection. After configuration is frozen, evaluate `best.pt` separately on the held-out test split. Report mAP50, mAP50-95, precision/recall overall and per class, plus representative successful and failed predictions. Never tune on test results.
 6. Return the executed local notebook, environment/setup and execution instructions, actual configuration/hardware/software versions/training time, and the full run directory. Clearly distinguish newly measured results from saved historical output.
 
-Immediate scope: complete the baseline. Do not automatically expand into model improvements or claim unsupported gains. If the split is revised to address leakage, version the new split and rerun all compared methods on that same split.
+Immediate execution scope: complete and evaluate the baseline, with local speed tuning documented above. The improvement section supplies candidate directions for subsequent selection; none is implemented or validated. Do not claim unsupported gains. If the split is revised to address leakage, version the new split and rerun all compared methods on that same split.
 
 ## Required return package
 
