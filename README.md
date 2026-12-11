@@ -15,7 +15,15 @@ https://drive.google.com/drive/folders/1IqqfllV3kFyLlD9DKcxUYTq3L71H5DYF?usp=sha
 
 The owner must grant the runner read/download access. Folder contents and access permissions were not verified during this handoff.
 
-Download `RDD2022_released_through_CRDDC2022.zip` to the local machine. No Drive mount or owner account credentials are needed. The notebook currently expects `/content/drive/MyDrive/RDD_Project/data/`; replace this with a configurable local path.
+The owner confirms that the dataset is inside the linked folder's `data/` subfolder:
+
+```text
+<linked Google Drive folder>/
+  data/
+    RDD2022_released_through_CRDDC2022.zip
+```
+
+Open `data/` and download **`RDD2022_released_through_CRDDC2022.zip`**, not the entire project folder. No Drive mount or owner account credentials are needed for local execution. The notebook currently expects `/content/drive/MyDrive/RDD_Project/data/`; replace this with a configurable local path. The structure above is supplied by the owner, not independently checked through Drive.
 
 Saved output also mentions `RDD2022_YOLO.zip`, an exported prepared dataset. If available, it can be reused with code changes: the current notebook does not directly load this prepared ZIP. Allow disk space for archives, extracted data, and outputs. Do not commit datasets or weights to Git.
 
@@ -29,6 +37,71 @@ Saved output also mentions `RDD2022_YOLO.zip`, an exported prepared dataset. If 
 - Saved run used a Tesla T4, finished epoch 1, and ended with `KeyboardInterrupt` near the end of epoch 2. These are NOT completed 30-epoch results.
 - Training cache requested about 178.4 GB and exceeded available disk in the saved run. Consider `cache=False` locally.
 - No automatic resume, separate final test evaluation, or proposed model improvement is implemented in this notebook.
+
+## Notebook execution map
+
+Cell numbers below are **1-based positions in the current notebook**, not saved execution counts. Run in order after adapting paths/environment. Keep the supplied Drive notebook as the source of truth; record local changes explicitly.
+
+| Cell | Current behavior | Local execution notes |
+| --- | --- | --- |
+| 1 | Install `ultralytics==8.4.233` | Use a dedicated Python/Jupyter environment with CUDA-enabled PyTorch. Restart the kernel if required after installation. |
+| 2 | Mount Drive; define `DRIVE`, `ZIP`, `RAW`, `DATA`, seed | Remove the Colab import/mount. Set local paths; create output directories. `ZIP` must point to the original ZIP inside downloaded `data/`. |
+| 3 | Extract outer ZIP, then country ZIPs; delete extracted inner ZIPs | Start with a fresh extraction directory. Confirm paths before rerunning extraction. |
+| 4 | Show extracted size and directory tree | Replace `du`, `find`, `head` on systems without these commands. |
+| 5 | Count JPG/XML files and show sample paths | Saved output: 47,420 JPGs and 38,385 XMLs, including original unlabeled test images. |
+| 6 | Split labeled data, convert XML boxes, hard-link images | Expects `RAW/<source>/train/annotations/xmls` and matching `train/images`. A nested extraction root can silently yield zero samples: check and fix layout before proceeding. Use copy when hard links are unsupported. |
+| 7 | Write `DATA/data.yaml` | Verify absolute `path` and class order. Regenerate this file when moving prepared data to a new machine. |
+| 8 | Count images/boxes per split and class | Compare against saved counts below; investigate differences. |
+| 9 | Plot class distribution | Keep this figure and counts as dataset evidence. |
+| 10 | Export prepared data as `DRIVE/data/RDD2022_YOLO.zip` | Optional for local training; creates a large archive. Create its parent directory if used, or skip this cell. |
+| 11 | Define training arguments | Set `project` to a writable local results directory. Record any batch/workers/cache changes. |
+| 12 | Inspect GPU, RAM, CPU, disk | Adapt Linux-only resource commands to the local OS. |
+| 13 | Load pretrained YOLO26n and start baseline training | Requires access to pretrained weights/download, or a supplied local checkpoint path. No automatic resume. |
+| 14 | Empty | No evaluation or further experiments are implemented here. |
+
+Example replacement for cell 2 (edit paths before running):
+
+```python
+from pathlib import Path
+
+DRIVE = Path('D:/RDD_Project')  # local project root; name retained for compatibility
+ZIP = DRIVE / 'data/RDD2022_released_through_CRDDC2022.zip'
+RAW = DRIVE / 'work/RDD2022'
+DATA = DRIVE / 'work/RDD2022_YOLO'
+SEED = 42
+assert ZIP.is_file(), f'Missing dataset: {ZIP}'
+for folder in (RAW, DATA, DRIVE / 'data', DRIVE / 'runs'):
+    folder.mkdir(parents=True, exist_ok=True)
+```
+
+Choose a valid path on the actual OS. Keep raw and prepared data on the same volume if retaining `os.link`. Use clean `RAW`/`DATA` directories for a fresh preparation: rerunning into old directories can retain stale files. If reusing prepared data, explicitly load it, regenerate `data.yaml`, and initialize all variables needed by later cells instead of blindly skipping cells.
+
+### Saved dataset evidence
+
+These counts are from existing notebook output, not a new audit or training run:
+
+| Split | Images | D00 boxes | D10 boxes | D20 boxes | D40 boxes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Train | 30,704 | 20,734 | 9,508 | 8,444 | 5,218 |
+| Validation | 3,839 | 2,621 | 1,198 | 1,057 | 649 |
+| Test | 3,842 | 2,661 | 1,124 | 1,115 | 677 |
+
+Sources in saved output: China_Drone, China_MotorBike, Czech, India, Japan, Norway, United_States. Images with no retained target boxes receive empty labels and remain in the split. The saved trainer log reports 11,720 background images in train; inspect examples before interpreting these as verified clean negatives.
+
+## Assignment steps: implemented versus still required
+
+This maps the PDF's six steps to the actual notebook. Existing report files elsewhere in the repository have not been validated against this notebook and must not be treated as completed evidence.
+
+| PDF step | Already present in this notebook | Work still needed for the report/project |
+| --- | --- | --- |
+| 1. Dataset and problem formulation | RDD2022 inputs, four target classes, image/XML counts, class distribution by split. Task is bounding-box detection of road damage from images. | Define use case, research question and testable hypothesis; justify dataset and compute budget. Document original source, usage conditions, collection process, class meanings and representative images. Audit duplicates, missing/noisy labels and biases. Review related work and state a distinct proposed contribution. |
+| 2. Preprocessing and training design | XML-to-normalized-YOLO conversion, box clipping/filtering, per-source random split, seed, YAML, pretrained model and explicit training arguments. | Explain each choice. Record actual framework defaults for augmentation, normalization, loss and frozen/trainable parts from the installed version/run. Audit related-scene leakage and preserve split manifests. Use validation for choices and test only for final evaluation. |
+| 3. Metrics and their meaning | Training output shows validation precision, recall, mAP50 and mAP50-95. | Choose a primary metric tied to the hypothesis; explain direction/limitations and report per-class performance. Add final test evaluation. For efficiency claims, measure parameters, latency/memory/throughput with stated hardware, input size, batch and protocol. |
+| 4. Generalization experiments | A single baseline training call; no completed experiment matrix. | Implement a justified model-related contribution, compare with the unmodified base model and a credible existing method under fair budgets, add component ablations and predefined difficult/domain subsets. Repeat key seeds where feasible; report variability and failures. Randomly mixing all countries does not establish unseen-country generalization. |
+| 5. Implementation and execution | Data preparation, statistics/plot, prepared ZIP export and baseline launch. Historical execution stopped during epoch 2. This README supplies handoff instructions. | Complete training; add test evaluation and reliable artifact collection. Verify data loading/loss/evaluation before expensive runs. Save exact environment, configuration, seeds, hardware, split manifests and checkpoints. Mark reused versus original code and update instructions after local adaptation. |
+| 6. Research report | No completed report is produced by this notebook. | Write English Springer LNCS report: Abstract; Introduction/contributions; Related work; Proposed method; Experimental setup; Results/analysis; Limitations; Conclusion; References. Include justified comparisons, useful diagrams/tables, unsuccessful experiments and AI assistance disclosure as required by the PDF. |
+
+For the report, use only measured results and verified metadata. Standard training or augmentation parameter changes alone do not automatically establish the required original model-related contribution. The runner's immediate baseline task and the remaining research/report work are separate deliverables; document any agreed scope expansion before implementing it.
 
 ## Prompt / implementation brief for the local runner
 
