@@ -8,6 +8,25 @@
 
 Report sources are intentionally excluded from this handoff repository. `requirements.txt` lists direct dependencies for local adaptation; install CUDA-enabled PyTorch for the actual hardware first. Prioritize the three documents above for execution and scope.
 
+## Local run: status, reproduction and results (added after local execution)
+
+Measured results, protocol, pre-registered claims and honest reading are in [RESULTS.md](RESULTS.md). Summary: the class-balanced / geometry-aware loss
+(variants C, G, CG) did **not** change overall AP50-95 or reliably improve D40; an exploratory D10 gain for the geometry weight (about +0.01, offset by a similar
+D00 loss) replicated over two seeds; YOLO26s gains about +0.026; unseen-country AP (leave-Japan-out) is about 3x lower than on seen countries.
+
+Environment used: Windows 11, RTX 2000 Ada Laptop 8 GB, Python 3.13, PyTorch 2.11.0+cu128, `ultralytics==8.4.233`. Install CUDA PyTorch first, then `pip install -r requirements.txt`.
+
+Reproduction order (all paths relative to the repo; `data/`, `work/`, `runs/` are git-ignored):
+1. Put `RDD2022_released_through_CRDDC2022.zip` (a `-001` suffix is accepted) in the repo root or `data/`.
+2. Run cells 2-9 of [RDD2022_YOLO26n_Local.ipynb](RDD2022_YOLO26n_Local.ipynb): extraction, per-source 80/10/10 split (seed 42), `data.yaml`, class statistics. Cell 1 installs packages; cells 10-14 are optional (training is done by scripts because Windows multiprocessing is more reliable outside Jupyter).
+3. Baseline B: `python scripts/train_baseline.py --name baseline --workers 8 --cache ram` (about 1.9 h). Add `--seed 43 --name baseline_s43` for the second seed.
+4. Loss variants: `python scripts/train_variant.py --variant C|G|CG [--seed 43]`; code in `scripts/loss_variants.py`, tests: `python scripts/test_loss_variants.py`.
+5. Larger model: `python scripts/train_baseline.py --name yolo26s --model yolo26s.pt --workers 8 --cache ram`.
+6. Leave-Japan-out: `python scripts/make_loco.py Japan`, then train with `--data work/loco_Japan/data.yaml` (names `loco_Japan_B`, `loco_Japan_CG`), evaluate with `python scripts/eval_heldout.py Japan loco_Japan_B loco_Japan_CG`.
+7. Evaluation: `scripts/eval_test.py` (baseline val/test, latency, examples), `scripts/eval_variants.py <run names>`, `scripts/eval_per_source.py`, `scripts/measure_latency.py`.
+
+Deviations from the Colab notebook: `workers=8` (was 1), `cache=ram` (was disk), `amp=True` made explicit, training launched from scripts. Reused: Ultralytics YOLO26 framework, pretrained `yolo26n.pt` / `yolo26s.pt`, the Ultralytics built-in `cls_pw` option (variant C). Own work: notebook adaptation, `scripts/`, the geometry weight and loss patch, tests, experiments and report. Checkpoints (`runs/*/weights/best.pt`) are not in Git: share via Drive.
+
 ## Dataset access
 
 Google Drive folder supplied by the project owner:

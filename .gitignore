@@ -58,3 +58,9 @@ deeplearning.ipynb
 
 # Report sources are excluded from the handoff repository at owner request
 /report/
+runs_smoke/
+runs_smoke_*.log
+train_*.log
+*.err
+eval_*.log
+smoke_*.log
