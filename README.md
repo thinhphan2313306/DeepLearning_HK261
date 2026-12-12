@@ -11,7 +11,7 @@ Report sources are intentionally excluded from this handoff repository. `require
 ## Local run: status, reproduction and results (added after local execution)
 
 Measured results, protocol, pre-registered claims and honest reading are in [RESULTS.md](RESULTS.md). Summary: the class-balanced / geometry-aware loss
-(variants C, G, CG) did **not** change overall AP50-95 or reliably improve D40; an exploratory D10 gain for the geometry weight (about +0.01, offset by a similar
+(variants C, G, CG) did **not** change overall AP50-95 or reliably improve D40; an exploratory D10 gain for the geometry weight (about +0.01, smaller for class weights alone, offset by a similar
 D00 loss) replicated over two seeds; YOLO26s gains about +0.026; unseen-country AP (leave-Japan-out) is about 3x lower than on seen countries.
 
 Environment used: Windows 11, RTX 2000 Ada Laptop 8 GB, Python 3.13, PyTorch 2.11.0+cu128, `ultralytics==8.4.233`. Install CUDA PyTorch first, then `pip install -r requirements.txt`.
