@@ -25,7 +25,9 @@ Reproduction order (all paths relative to the repo; `data/`, `work/`, `runs/` ar
 6. Leave-Japan-out: `python scripts/make_loco.py Japan`, then train with `--data work/loco_Japan/data.yaml` (names `loco_Japan_B`, `loco_Japan_CG`), evaluate with `python scripts/eval_heldout.py Japan loco_Japan_B loco_Japan_CG`.
 7. Evaluation: `scripts/eval_test.py` (baseline val/test, latency, examples), `scripts/eval_variants.py <run names>`, `scripts/eval_per_source.py`, `scripts/measure_latency.py`.
 
-Deviations from the Colab notebook: `workers=8` (was 1), `cache=ram` (was disk), `amp=True` made explicit, training launched from scripts. Reused: Ultralytics YOLO26 framework, pretrained `yolo26n.pt` / `yolo26s.pt`, the Ultralytics built-in `cls_pw` option (variant C). Own work: notebook adaptation, `scripts/`, the geometry weight and loss patch, tests, experiments and report. Checkpoints (`runs/*/weights/best.pt`) are not in Git: share via Drive.
+Deviations from the Colab notebook: `workers=8` (was 1), `cache=ram` (was disk), `amp=True` made explicit, training launched from scripts. Reused: Ultralytics YOLO26 framework, pretrained `yolo26n.pt` / `yolo26s.pt`, the Ultralytics built-in `cls_pw` option (variant C). Own work: notebook adaptation, `scripts/`, the geometry weight and loss patch, tests, experiments and report. Checkpoints (`runs/*/weights/best.pt`) are not in Git.
+
+**Checkpoints and results download:** [DeepLearning_HK261_results_for_drive.zip](https://drive.google.com/file/d/14Slql7bafBzYs9QCPq1a0iUXUFNbGmCc/view?usp=drive_link) (about 208 MB). Contents: `runs/` with 11 runs (`baseline`, `baseline_s43`, `C`, `C_s43`, `G`, `G_s43`, `CG`, `CG_s43`, `yolo26s`, `loco_Japan_B`, `loco_Japan_CG`; each with `weights/best.pt`, `last.pt`, `args.yaml`, `results.csv`, plots), the evaluation JSON files (`latency.json`, `heldout_Japan.json`, `per_source_test.json`, `variants_eval_*.json`), `report/` (PDF, LaTeX source, figures) and `RESULTS.md`. Unzip into the repository root so that `runs/` sits next to `scripts/`; the evaluation scripts load `runs/<name>/weights/best.pt`. The dataset itself is not included (see Dataset access).
 
 ## Dataset access
 
